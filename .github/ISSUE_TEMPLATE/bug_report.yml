@@ -1,0 +1,101 @@
+name: Bug report
+description: Report a problem with the ICP-10111 driver
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. The details below usually decide whether this is a wiring problem,
+        a bus problem, a CRC problem or a driver problem.
+
+  - type: input
+    id: mcu
+    attributes:
+      label: MCU / board
+      placeholder: STM32F103C8T6, custom board
+    validations:
+      required: true
+
+  - type: dropdown
+    id: toolchain
+    attributes:
+      label: Toolchain
+      options:
+        - Keil MDK, AC6 (armclang)
+        - Keil MDK, AC5 (armcc)
+        - GCC (arm-none-eabi)
+        - GCC (Linux / host)
+        - MSVC
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Driver version
+      description: Release tag or commit hash
+      placeholder: v1.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Measurement mode
+      options:
+        - Low power (LP)
+        - Normal (N)
+        - Low noise (LN)
+        - Ultra-low noise (ULN)
+        - Not reached yet (init fails)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: What happens?
+      options:
+        - Product ID check fails
+        - OTP read returns a CRC error
+        - Measurement returns a CRC error
+        - Pressure reads as zero or constant
+        - Pressure offset by a constant or a scale factor
+        - Temperature reads out of range
+        - Altitude looks wrong
+        - Build or link error
+        - Unit test failure
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Call icp10111_init() ...
+        2. Then icp10111_measure() with mode ...
+        3. Observed ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: dump
+    attributes:
+      label: Raw bytes / calibration values
+      description: Paste the 9 measurement bytes and the four OTP values if you can
+      render: shell
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Already checked
+      options:
+        - label: SDA and SCL have pull-up resistors and the address is 0x63
+        - label: The delay matches the selected mode (2 / 7 / 24 / 95 ms)
+        - label: The read header is 0xC7 and the write header is 0xC6
+        - label: Every two data bytes are followed by one CRC byte
+        - label: I reproduced the problem with the current main branch

@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.16)
+project(icp10111 C)
+
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
+add_library(icp10111 STATIC src/icp10111.c)
+target_include_directories(icp10111 PUBLIC src)
+
+option(ICP10111_BUILD_HAL_PORT "Build STM32 HAL adapter" OFF)
+if(ICP10111_BUILD_HAL_PORT)
+    add_library(icp10111_hal STATIC port/icp10111_hal.c)
+    target_link_libraries(icp10111_hal PUBLIC icp10111)
+    target_include_directories(icp10111_hal PUBLIC port)
+endif()
+
+option(ICP10111_BUILD_TESTS "Build mock unit tests" OFF)
+if(ICP10111_BUILD_TESTS)
+    enable_testing()
+    add_executable(test_icp10111 tests/test_icp10111.c)
+    target_link_libraries(test_icp10111 PRIVATE icp10111)
+    if(NOT MSVC)
+        target_link_libraries(test_icp10111 PRIVATE m)
+    endif()
+    add_test(NAME icp10111_tests COMMAND test_icp10111)
+endif()
